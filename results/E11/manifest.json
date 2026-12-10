@@ -1,0 +1,144 @@
+{
+  "protocol": "E11 exploratory; designed after E10",
+  "dataset_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "scenarios": [
+    [
+      "clean",
+      null,
+      0,
+      0.0
+    ],
+    [
+      "persistent_m4_s0.3",
+      4,
+      4,
+      0.3
+    ],
+    [
+      "persistent_m4_s0.5",
+      4,
+      4,
+      0.5
+    ],
+    [
+      "persistent_m5_s0.3",
+      5,
+      3,
+      0.3
+    ],
+    [
+      "persistent_m5_s0.5",
+      5,
+      3,
+      0.5
+    ],
+    [
+      "persistent_m6_s0.3",
+      6,
+      2,
+      0.3
+    ],
+    [
+      "persistent_m6_s0.5",
+      6,
+      2,
+      0.5
+    ],
+    [
+      "transient_m4_s0.3",
+      4,
+      1,
+      0.3
+    ],
+    [
+      "transient_m4_s0.5",
+      4,
+      1,
+      0.5
+    ],
+    [
+      "transient_m5_s0.3",
+      5,
+      1,
+      0.3
+    ],
+    [
+      "transient_m5_s0.5",
+      5,
+      1,
+      0.5
+    ],
+    [
+      "transient_m6_s0.3",
+      6,
+      1,
+      0.3
+    ],
+    [
+      "transient_m6_s0.5",
+      6,
+      1,
+      0.5
+    ]
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "delays": [
+    0,
+    1
+  ],
+  "policies": [
+    "static",
+    "fixed_m5",
+    "fixed_m6",
+    "fixed_m7",
+    "ap_trigger",
+    "auc_trigger",
+    "availability_ready"
+  ],
+  "config": {
+    "objective": "binary",
+    "boosting_type": "gbdt",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "max_depth": -1,
+    "min_child_samples": 50,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.1,
+    "reg_lambda": 1.0,
+    "deterministic": true,
+    "force_col_wise": true,
+    "n_jobs": 4,
+    "verbosity": -1
+  },
+  "stress_features": [
+    "credit_risk_score",
+    "name_email_similarity",
+    "current_address_months_count",
+    "intended_balcon_amount",
+    "days_since_request"
+  ],
+  "stress_seed": 9017,
+  "missing_floor": 0.1,
+  "missing_margin": 0.1,
+  "auc_floors": {
+    "42": 0.901154497795905,
+    "123": 0.9029014560586021,
+    "2026": 0.9025903234338136
+  },
+  "objective": "mean monthly AP over M4-M7",
+  "oracle": "retrospective best of no update and M5/M6/M7 per scenario/seed/delay; not deployable",
+  "cost_note": "fit times are cached schedule fit measurements; exclude initial training and controller/inference overhead",
+  "limitations": [
+    "same BAF benchmark and evaluation months",
+    "artificial missingness",
+    "batch covariates visible before scoring",
+    "exploratory not independent confirmation"
+  ]
+}
