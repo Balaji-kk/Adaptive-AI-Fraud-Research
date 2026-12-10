@@ -1,0 +1,48 @@
+name: Research archive validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify required archive files
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          required = [
+              'results/E01-E08/experiment_manifest.json',
+              'results/E01-E08/monthly_model_metrics.csv',
+              'results/E01-E08/retraining_events.csv',
+              'results/E01-E08/overall_model_comparison.csv',
+              'results/E09/monthly_metrics.csv',
+              'results/E10/monthly_metrics.csv',
+              'results/E11/manifest.json',
+              'results/E11/monthly_metrics.csv',
+              'results/E11/decisions.csv',
+              'results/E11/policy_summary.csv',
+              'results/E11/mask_audit.csv',
+              'results/E11/validation_metrics.csv',
+              'results/E11/aggregate.csv',
+          ]
+          missing = [p for p in required if not Path(p).is_file()]
+          if missing:
+              raise SystemExit('Archive incomplete; missing:\n' + '\n'.join(missing))
+          print('Required archive files are present.')
+          PY
+      - name: Install audit dependencies
+        run: python -m pip install numpy==2.1.3 pandas==2.3.3
+      - name: Check experiment script syntax
+        run: python -m compileall -q experiments validation
+      - name: Audit original experiments and E09-E10
+        run: python validation/audit_archives.py
+      - name: Audit E11 decisions and regret
+        run: python validation/audit_e11.py
+      - name: Scope
+        run: echo "Archive checks only. Raw score verification requires the externally stored E10 predictions. This workflow does not train models."
