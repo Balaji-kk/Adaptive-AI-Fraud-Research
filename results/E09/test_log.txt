@@ -1,0 +1,1 @@
+PASS: synthetic replay, eligibility, budget, fixed schedule, threshold, unseen category, future label perturbation, static invariance, immutable scores and metric edge cases.
