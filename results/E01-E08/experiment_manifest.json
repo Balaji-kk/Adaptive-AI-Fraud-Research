@@ -1,0 +1,68 @@
+{
+  "protocol": "2.0",
+  "dataset_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "config": {
+    "objective": "binary",
+    "boosting_type": "gbdt",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "max_depth": -1,
+    "min_child_samples": 50,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.1,
+    "reg_lambda": 1.0,
+    "deterministic": true,
+    "force_col_wise": true,
+    "n_jobs": 4,
+    "verbosity": -1
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "delays": [
+    0,
+    1
+  ],
+  "policies": [
+    "static",
+    "periodic",
+    "rolling",
+    "adaptive05",
+    "adaptive10",
+    "adaptive15",
+    "budget_adaptive10",
+    "budget_fixed_m6"
+  ],
+  "bootstrap_replicates": 1000,
+  "paths": 48,
+  "batches": 192,
+  "tests": "synthetic tests and runtime assertions passed",
+  "development_labels": "months 0\u20133 available before deployment",
+  "excluded": [
+    "fraud_bool",
+    "month",
+    "row_id",
+    "device_fraud_count"
+  ],
+  "environment": {
+    "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "logical_cpus": 4,
+    "pandas": "2.3.3",
+    "numpy": "2.1.3",
+    "lightgbm": "4.6.0",
+    "sklearn": "1.6.1",
+    "matplotlib": "3.10.0",
+    "ram_bytes": 33658155008,
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz"
+  },
+  "deviations": [
+    "Notebook replaces CLI/GitHub workflow; figures split by delay; causal feature provenance requires author audit."
+  ]
+}

@@ -1,0 +1,33 @@
+feature,dtype,included,nulls,negative_one_count,unique_count,provenance
+fraud_bool,int64,False,0,0,2,Excluded by protocol
+income,float64,True,0,0,9,Retained under documented benchmark assumption; author to verify feature provenance
+name_email_similarity,float64,True,0,0,998861,Retained under documented benchmark assumption; author to verify feature provenance
+prev_address_months_count,int64,True,0,712920,374,Retained under documented benchmark assumption; author to verify feature provenance
+current_address_months_count,int64,True,0,4254,423,Retained under documented benchmark assumption; author to verify feature provenance
+customer_age,int64,True,0,0,9,Retained under documented benchmark assumption; author to verify feature provenance
+days_since_request,float64,True,0,0,989330,Retained under documented benchmark assumption; author to verify feature provenance
+intended_balcon_amount,float64,True,0,0,994971,Retained under documented benchmark assumption; author to verify feature provenance
+payment_type,object,True,0,0,5,Retained under documented benchmark assumption; author to verify feature provenance
+zip_count_4w,int64,True,0,0,6306,Retained under documented benchmark assumption; author to verify feature provenance
+velocity_6h,float64,True,0,0,998687,Retained under documented benchmark assumption; author to verify feature provenance
+velocity_24h,float64,True,0,0,998940,Retained under documented benchmark assumption; author to verify feature provenance
+velocity_4w,float64,True,0,0,998318,Retained under documented benchmark assumption; author to verify feature provenance
+bank_branch_count_8w,int64,True,0,0,2326,Retained under documented benchmark assumption; author to verify feature provenance
+date_of_birth_distinct_emails_4w,int64,True,0,0,40,Retained under documented benchmark assumption; author to verify feature provenance
+employment_status,object,True,0,0,7,Retained under documented benchmark assumption; author to verify feature provenance
+credit_risk_score,int64,True,0,488,551,Retained under documented benchmark assumption; author to verify feature provenance
+email_is_free,int64,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+housing_status,object,True,0,0,7,Retained under documented benchmark assumption; author to verify feature provenance
+phone_home_valid,int64,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+phone_mobile_valid,int64,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+bank_months_count,int64,True,0,253635,33,Retained under documented benchmark assumption; author to verify feature provenance
+has_other_cards,int64,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+proposed_credit_limit,float64,True,0,0,12,Retained under documented benchmark assumption; author to verify feature provenance
+foreign_request,int64,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+source,object,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+session_length_in_minutes,float64,True,0,2015,994887,Retained under documented benchmark assumption; author to verify feature provenance
+device_os,object,True,0,0,5,Retained under documented benchmark assumption; author to verify feature provenance
+keep_alive_session,int64,True,0,0,2,Retained under documented benchmark assumption; author to verify feature provenance
+device_distinct_emails_8w,int64,True,0,359,4,Retained under documented benchmark assumption; author to verify feature provenance
+device_fraud_count,int64,False,0,0,1,Excluded by protocol
+month,int64,False,0,0,8,Excluded by protocol
