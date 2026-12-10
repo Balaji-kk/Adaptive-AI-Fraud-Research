@@ -1,12 +1,15 @@
 # Adaptive AI Fraud Research
 
-Research on resource-bounded model maintenance for financial fraud detection under distribution shifts and delayed supervision.
+Private research archive for *When Should Adaptive AI Retrain? Resource-Bounded Financial Fraud Detection Under Distribution Shifts and Delayed Supervision*. Manuscript revision incorporating E11 is pending.
 
-**Status:** Private, pre-submission research archive. Validation and manuscript revisions are ongoing.
+## Repository status
 
-## Repository contents
+- `experiments/`: original Python scripts and Kaggle notebooks for E01–E08, E09, E10 and E11; all eight files checked against the original Git blob hashes.
+- `results/E09/` and `results/E10/`: archived metric tables, decision logs, validation logs and manifests.
+- Other archived outputs, figures and independent validation are pending transfer or verification. Do not treat this repository as a complete reproducibility release yet.
 
-Archived experiment outputs are organized by experiment. The original training implementations and remaining supporting files will be added from the original research artifacts; do not interpret a partial upload as a complete reproducibility package.
+## Reproduction
 
-The benchmark is the Bank Account Fraud (BAF) Base dataset (NeurIPS 2022). Raw dataset and large prediction arrays are not committed here.
+Obtain BAF Base.csv from https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022 . Attach the dataset to a Kaggle CPU notebook, or set BAF_PATH and run the corresponding Python script with the dependencies in requirements.txt.
 
+Raw dataset and large prediction arrays are intentionally excluded. E09–E11 are exploratory follow-ups on the same benchmark. The project has not yet been submitted to arXiv as a final E11-inclusive manuscript.

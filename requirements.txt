@@ -1,0 +1,6 @@
+# Python 3.13.18 as recorded in experiment manifests
+lightgbm==4.6.0
+pandas==2.3.3
+numpy==2.1.3
+scikit-learn==1.6.1
+matplotlib==3.10.0

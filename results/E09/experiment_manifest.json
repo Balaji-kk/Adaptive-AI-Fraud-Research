@@ -1,0 +1,69 @@
+{
+  "protocol": "E09 supplementary post-hoc stress test",
+  "dataset_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "config": {
+    "objective": "binary",
+    "boosting_type": "gbdt",
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "max_depth": -1,
+    "min_child_samples": 50,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.1,
+    "reg_lambda": 1.0,
+    "deterministic": true,
+    "force_col_wise": true,
+    "n_jobs": 4,
+    "verbosity": -1
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "delays": [
+    0,
+    1
+  ],
+  "severities": [
+    0.0,
+    0.1,
+    0.3,
+    0.5
+  ],
+  "policies": [
+    "static",
+    "periodic",
+    "adaptive10",
+    "budget_fixed_m6",
+    "budget_adaptive10"
+  ],
+  "onset": 5,
+  "stress_seed": 9017,
+  "stress_features": [
+    "credit_risk_score",
+    "name_email_similarity",
+    "current_address_months_count",
+    "intended_balcon_amount",
+    "days_since_request"
+  ],
+  "feature_selection": "top five numeric features by initial seed-42 model training gain",
+  "mechanism": "set five features to NaN in nested uniformly selected rows, months 5\u20137; same masks across policies; corrupted observations also used for eligible retraining",
+  "paths": 120,
+  "batches": 480,
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "lightgbm": "4.6.0",
+  "pandas": "2.3.3",
+  "numpy": "2.1.3",
+  "sklearn": "1.6.1",
+  "limitations": [
+    "Post-hoc supplementary evaluation",
+    "Input missingness, not proven concept drift",
+    "Only three stressed months; no observed confirmation times",
+    "Seed variation not independent temporal replication",
+    "No actual monetary prevention measured"
+  ]
+}
