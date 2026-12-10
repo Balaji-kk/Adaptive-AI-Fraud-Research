@@ -1,0 +1,2 @@
+PASS E11: 546 paths, 2184 monthly records, 234 adaptive decisions reconstructed, masks, oracle, regret, update budgets, fit costs and common digest
+Scope: archived metrics and logs only; no raw E11 predictions or independent dataset run.

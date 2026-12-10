@@ -1,0 +1,12 @@
+Reproduction materials for the manuscript
+=======================================
+Data: BAF Base.csv, from https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022
+Documentation: https://github.com/feedzai/bank-account-fraud
+Dataset SHA-256: 7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809
+Do not redistribute the raw data; obtain it from the original source under its terms.
+
+Run the notebooks in order (original E01-E08, E09, E10) on Kaggle CPU with Base.csv attached. Alternatively set BAF_PATH to the full CSV path and run the matching .py scripts. Original notebook requires an attached dataset or BAF_PATH. E09/E10 include automatic download fallback. The supplied notebooks are the original unexecuted source notebooks; the archived CSVs/manifests/logs are the completed run outputs. Package pins list only core libraries; complete environment is described in original manifest/environment JSON. The raw input, initial model files, and prediction arrays are not included.
+
+Run python audit_archives.py to reproduce the archive-level checks. See archive_audit.txt for the actual result of this audit. Optional: if the E10 prediction folder is present, run python verify_e10_predictions.py /path/to/adaptive_ai_e10_predictions to independently check all six reported prediction metrics. That optional audit has not been executed against the full prediction arrays. E09/E10 are exploratory and reuse the same cohorts and stress masks.
+
+Archive summaries and numeric CSV files are retained as generated. The original summary markdown omitted its uncertainty table; use base/confidence_intervals.csv. Figure PNGs in the manuscript are regenerated directly from monthly/aggregate CSVs for clarity. The paper's source uses manual numbered references and standard TeX packages, no external bibliography dependencies.

@@ -1,0 +1,7 @@
+PASS base: 48 paths; 192 monthly rows, exact key coverage, decision legality, budget, aggregate metrics and fit costs
+PASS e09: 120 paths; 480 monthly rows, exact key coverage, decision legality, budget, aggregate metrics and fit costs
+PASS e10: 168 paths; 672 monthly rows, exact key coverage, decision legality, budget, aggregate metrics and fit costs
+PASS base/E10: 120 shared records have identical six predictive metrics
+PASS e09/E10: 480 shared records have identical six predictive metrics
+PASS E09/E10 mask audit equality and common recorded dataset digest
+Scope: CSV and log audit only. Does not establish feature provenance or recompute raw prediction scores.
