@@ -1,0 +1,27 @@
+{
+  "status": "PASS_E15_PROXY",
+  "path_rows": 11700,
+  "decision_rows": 6876,
+  "cost_grid": [
+    0.0025,
+    0.005,
+    0.01,
+    0.02,
+    0.04
+  ],
+  "inputs": {
+    "BAF": {
+      "policy_summary.csv": "ac29c8afab77113d7505cea2d98829fc6d6ccb45f3d47dcf90e2c13f9f2df665",
+      "monthly_metrics.csv": "57868449c6968efd35d87f0934158fd85f4e6bf00f2fa35745ac4957e89d5aae",
+      "static_monitor_metrics.csv": "babacb9c5128d052b7afcf085f2b86c27e7420f39f07c80fa5245979d9ca0465",
+      "validation_regeneration.csv": "1502826a72fe03968b4ce2d593551b76953b64725544fdd5420819a995ff18ff"
+    },
+    "FDH": {
+      "policy_summary.csv": "f427c31dfeb2466c8e4e355f0788372c7ab8da7f355befd786ca188765542f99",
+      "monthly_metrics.csv": "8d589d6c9e96d3dbaece38d5c8efc3ed9af1d6601ba4d1cfdd7d7fbea0314947",
+      "static_monitor_metrics.csv": "d8f833459abf9a7880515f13f3344b7c5f7a97d613e1d0cf46a569a98e32c1fe",
+      "validation.csv": "c8bbdeba1cdf0101ebf38f418cbe00b5426ae33cb64dfe99b0a99663b83e3f45"
+    }
+  },
+  "scope": "Post-hoc cost sensitivity; CARA-inspired AP-deficit proxies only; no faithful CARA replication, new fits, or tuning; equal-weight four-block AP minus cost per update. Costs are hypothetical, not dollars."
+}

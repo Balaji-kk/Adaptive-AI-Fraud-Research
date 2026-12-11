@@ -1,0 +1,26 @@
+PASS E12: 168 hashes, 672 metric rows reported, 24 primary paths, 60 feedback events, 22 masked flags
+PASS E13: 858 paths, 3432 monthly records, 1638 decision entries and aggregate checks
+PASS E14: 858 paths, 3432 monthly records, 1638 decision entries and aggregate checks
+dataset  delay  cost         policy  mean_ap  updates  fit_seconds  utility  cost_regret
+    BAF      0 0.005       fixed_m5 0.179892 1.000000    19.193069 0.174892     0.000447
+    BAF      0 0.005           paar 0.177976 0.846154    21.369287 0.173746     0.001593
+    BAF      0 0.005 raw_cumulative 0.173170 0.000000     0.000000 0.173170     0.002168
+    BAF      0 0.005         static 0.173170 0.000000     0.000000 0.173170     0.002168
+    BAF      0 0.005 std_cumulative 0.179026 1.000000    23.908042 0.174026     0.001313
+    BAF      1 0.005       fixed_m5 0.178343 1.000000    15.448505 0.173343     0.000836
+    BAF      1 0.005           paar 0.174823 0.282051     5.908034 0.173413     0.000766
+    BAF      1 0.005 raw_cumulative 0.173170 0.000000     0.000000 0.173170     0.001009
+    BAF      1 0.005         static 0.173170 0.000000     0.000000 0.173170     0.001009
+    BAF      1 0.005 std_cumulative 0.175555 0.564103    12.104985 0.172735     0.001444
+    FDH      0 0.005       fixed_m5 0.235833 1.000000    27.034072 0.230833     0.000000
+    FDH      0 0.005           paar 0.225257 0.461538    15.085172 0.222950     0.007883
+    FDH      0 0.005 raw_cumulative 0.229748 0.923077    30.170344 0.225133     0.005700
+    FDH      0 0.005         static 0.222140 0.000000     0.000000 0.222140     0.008694
+    FDH      0 0.005 std_cumulative 0.229748 0.923077    30.170344 0.225133     0.005700
+    FDH      1 0.005       fixed_m5 0.233813 1.000000    22.121288 0.228813     0.000025
+    FDH      1 0.005           paar 0.223398 0.307692     9.333884 0.221860     0.006978
+    FDH      1 0.005 raw_cumulative 0.225061 0.615385    18.667769 0.221984     0.006853
+    FDH      1 0.005         static 0.222140 0.000000     0.000000 0.222140     0.006698
+    FDH      1 0.005 std_cumulative 0.225061 0.615385    18.667769 0.221984     0.006853
+PASS_E15_PROXY 11700 6876
+PASS E15: exact archived cost-grid replay; proxy only, not original CARA

@@ -4,10 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/validate.yml'
-      - 'validation/**'
-      - 'results/**'
-      - 'experiments/**'
+      - ".github/workflows/validate.yml"
+      - "validation/**"
+      - "results/**"
+      - "experiments/**"
 permissions:
   contents: read
 jobs:
@@ -51,5 +51,7 @@ jobs:
         run: python validation/audit_archives.py
       - name: Audit E11 decisions and regret
         run: python validation/audit_e11.py
+      - name: Audit E12–E15 and reproduce cost grid
+        run: python validation/audit_e12_e15.py
       - name: Scope
         run: echo "Archive checks only. Raw score verification requires the externally stored E10 predictions. This workflow does not train models."
