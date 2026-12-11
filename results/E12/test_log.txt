@@ -1,0 +1,2 @@
+PASS: ties, perfect/reversed/constant scores, weighted AP equivalence and ROC-AUC invariance
+PASS: complete key grid, input hash checks (if report supplied), raw AP/AUC agreement, 48 archived first-trigger reconstructions.
