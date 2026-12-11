@@ -61,6 +61,7 @@
 % Scale images if necessary, so that they will not overflow the page
 % margins by default, and it is still possible to overwrite the defaults
 % using explicit options in \includegraphics[width, height, ...]{}
+\setlength{\emergencystretch}{3em}
 \setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
 % Set default figure placement to htbp
 \makeatletter
@@ -86,7 +87,7 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={When Should Adaptive AI Retrain? Resource-Bounded Financial Fraud Detection Under Distribution Shifts and Delayed Supervision},
+  pdftitle={Prevalence Masking and Resource-Bounded Retraining in Fraud Detection: A Two-Benchmark Temporal Replay Study},
   pdfauthor={Balaji Kothandaraman},
   pdflang={en-US},
   colorlinks=true,
@@ -96,28 +97,28 @@
   urlcolor={blue},
   pdfcreator={LaTeX via pandoc}}
 
-\title{When Should Adaptive AI Retrain? Resource-Bounded Financial Fraud Detection Under Distribution Shifts and Delayed Supervision}
+\title{Prevalence Masking and Resource-Bounded Retraining in Fraud Detection: A Two-Benchmark Temporal Replay Study}
 \author{Balaji Kothandaraman}
 \date{}
 
 \begin{document}
-\setlength{\emergencystretch}{2em}
 \maketitle
 
 \section*{Abstract}\label{abstract}
 \addcontentsline{toc}{section}{Abstract}
 
-Maintaining a fraud detection model under delayed supervision requires deciding whether the expected benefit of retraining justifies consuming a limited update budget. We study this meta-level
-decision by chronological replay of one million synthetic bank-account applications from the Bank Account Fraud Base benchmark, holding the LightGBM predictor and initial training protocol fixed. In
-the original evaluation, a fixed-reference average precision (AP) trigger never updates, even under subsequent simulated feature unavailability. A ROC-AUC trigger improves AP relative to no update but
-is also active in clean conditions and often reproduces a predetermined schedule. An exploratory timing study evaluates seven one-update-or-no-update policies across thirteen clean, temporary and
-persistent missingness scenarios, two label-delay settings and three seeds. It introduces an availability-aware rule that requires evidence of elevated missingness in both the current batch and the
-newly eligible training cohort, and evaluates the regret of each policy relative to the best feasible schedule in hindsight. Compared with the retrospectively best constant schedule (month 5), the
-rule retains 98.38\% and 98.06\% of fixed-schedule mean AP while avoiding 53.85\% and 69.23\% of updates at zero and one additional month of label delay, respectively. It has higher predictive regret
-than that schedule; a descriptive cost-sensitivity analysis identifies when its lower update frequency could justify this loss. All follow-ups reuse the same temporal benchmark and are exploratory.
-These results characterize the trade-off between information readiness, update timing and resource conservation without establishing general adaptive superiority.
+Delayed supervision and changing class prevalence complicate resource-bounded model maintenance. We study retain/retrain decisions using LightGBM in chronological replays on two synthetic financial
+fraud benchmarks: one million Bank Account Fraud (BAF) applications and 1,754,155 Fraud Detection Handbook (FDH) transactions. The initial BAF study and exploratory missing-feature experiments show
+that a fixed-reference average precision (AP) trigger never updates, whereas a ROC-AUC trigger can spend its budget even in clean conditions. Reweighting the existing BAF scores to a fixed validation
+prevalence reveals 22 masked degradation flags in 60 eligible feedback events; standardized AP activates in 17 of 24 first-update paths versus zero for raw AP. We evaluate a prevalence- and
+availability-aware retraining rule (PAAR), requiring a standardized AP decline and matching current/mature-cohort missingness regimes, against fixed schedules, performance triggers and ablations under
+a single-update allowance. With zero and one additional label-delay block, PAAR retains 98.94\% and 98.03\% of fixed block-5 AP on BAF, avoiding 15.38\% and 71.79\% of updates; on FDH the
+corresponding retention is 95.52\% and 95.55\%, with 53.85\% and 69.23\% fewer updates. PAAR and the availability-only rule coincide on FDH. An exploratory cost-grid comparison includes instantaneous
+and cumulative AP-deficit threshold proxies inspired by cost-aware retraining literature, not a replication of the published optimizer. Fixed block 5 or no update is often preferable. The results
+identify conditions and limitations of prevalence-aware monitoring rather than establishing universal controller superiority. All BAF follow-ups are exploratory; FDH tests frozen controller logic on a
+separate synthetic benchmark.
 
-\textbf{Keywords:} adaptive decision-making; resource-bounded AI; financial fraud detection; delayed supervision; distribution shift; model maintenance; average precision.
+\textbf{Keywords:} adaptive decision-making; resource-bounded AI; prevalence standardization; fraud detection; delayed supervision; feature availability; model maintenance.
 
 \section{Introduction}\label{introduction}
 
@@ -144,7 +145,10 @@ hypotheses.
 The contributions are (i) a chronological replay protocol separating scoring, observation and label eligibility; (ii) an empirical characterization of inactive AP and non-outage-specific AUC triggers;
 (iii) an availability-aware one-update rule, evaluated against the complete finite set of eligible update schedules and a retrospective oracle; and (iv) a cost-sensitivity analysis of predictive
 regret versus update conservation. The contribution is the controlled comparison and analysis of a bounded meta-level decision, not a novel classifier, optimal planner, first adaptive fraud detector
-or production-ready system.
+or production-ready system. We extend this analysis with three questions: RQ7 asks whether fixed-prevalence AP exposes masked degradation in archived scores (E12); RQ8 asks whether a
+standardized-performance trigger and regime-compatibility gate provide complementary value (E13); RQ9 asks whether this frozen rule transfers to a different synthetic temporal benchmark (E14). E15
+adds a post-hoc cost sensitivity comparison under common information and budget constraints. The primary new evidence is the interaction among monitoring, label readiness and update timing, including
+counterexamples to adaptive superiority.
 
 \section{Related work}\label{related-work}
 
@@ -173,6 +177,20 @@ discrimination and is useful as a complementary signal; it is not sufficient alo
 constant across the comparison. The BAF dataset {[}5{]} offers temporal and class-imbalance characteristics appropriate for this bounded evaluation. The gap addressed is empirical: the behavior of
 these inexpensive feedback policies under delayed monthly outcomes and equal update budgets, not a claim of an exhaustive literature search or unprecedented combination of concepts.
 
+Mahadevan and Mathioudakis {[}14{]} formulate retraining as a trade-off between model staleness and update costs and develop the CARA online algorithm, evaluated against an offline optimum. Regol et
+al.~{[}15{]} use uncertainty-aware forecasts of future predictive performance to decide when retraining is worthwhile, including sensitivity to different cost ratios. Dasari {[}16{]}, in a 2026
+preprint, compares periodic and reactive refresh policies under finite retraining budgets and training-plus-deployment latency, documenting conditions in which reactive policies fail to improve on
+simpler schedules. Thus, resource-constrained retraining, retrospective optimal baselines and the limitations of reactive updates are established research topics.
+
+Our study addresses a narrower empirical question: how delayed outcome availability and simulated temporary or persistent feature outages interact with a single-update allowance in synthetic
+account-opening fraud data. We exhaust the four feasible schedules for this short replay and compare an availability-and-label-readiness rule with fixed schedules and performance triggers. Unlike the
+cost-optimizing or predictive methods in {[}14{]} and {[}15{]}, our rule does not estimate future utility; unlike {[}16{]}, the delay here represents label eligibility rather than training and
+deployment latency. These studies are contextual comparisons, not implemented experimental baselines. The contribution is the observed, conditional trade-off between predictive regret and update
+conservation in this protocol, not a new general retraining optimizer or a claim of priority over earlier work. Casimiro et al.~{[}17{]} use probabilistic model checking to reason about adaptation
+costs and benefits in a fraud detection system; our heuristic does not predict adaptation utility or implement their system. Siblini et al.~{[}18{]} and Brabec et al.~{[}19{]} establish
+fixed-prevalence precision-based evaluation; we apply that existing standardization to delayed-feedback retraining decisions rather than claim a new metric. E15 evaluates only simplified AP-deficit
+threshold proxies motivated by {[}14{]}, not its query-weighted cost matrix, learned thresholds or full algorithm.
+
 \section{Dataset and temporal replay}\label{dataset-and-temporal-replay}
 
 \subsection{Benchmark and feature handling}\label{benchmark-and-feature-handling}
@@ -192,7 +210,7 @@ historical application aggregates. It also defines days\_since\_request relative
 not specify the exact original extraction boundary, fitting history of the risk score, or point-in-time construction of every feature. The study therefore concerns retrospective benchmark scoring, not
 certified application-time prediction. The datasheet also describes selection bias and delayed label maturity; the replay delays are modeled rather than recorded.
 
-\Needspace{12\baselineskip}\textbf{Table 1.} Observed sample composition and chronological split.
+\Needspace{9\baselineskip}\textbf{Table 1.} Observed sample composition and chronological split.
 
 \begin{longtable}[]{@{}lllll@{}}
 \toprule\noalign{}
@@ -277,7 +295,7 @@ A budget AUC controller updates if the latest newly matured cohort has \(U_s<L_U
 not a sequential significance test or a validated false-alarm rate. The metric and rule were selected after inspecting E09, even though their numerical calibration uses development data only. This
 distinction prevents treating E10 as an independent test of a prespecified discovery.
 
-\Needspace{12\baselineskip}\textbf{Table 2.} Maintenance policies. The 3-update cap arises from the three post-initialization boundaries; the one-update cap is explicit. AP sensitivity variants use the same algorithm with
+\Needspace{9\baselineskip}\textbf{Table 2.} Maintenance policies. The 3-update cap arises from the three post-initialization boundaries; the one-update cap is explicit. AP sensitivity variants use the same algorithm with
 different tolerances.
 
 \begin{longtable}[]{@{}llll@{}}
@@ -379,6 +397,54 @@ observed. Each scenario is crossed with three seeds and two delays. Seven polici
 records. Every E11 path is averaged over M4--M7, not the E09/E10 M5--M7 window. The retrospective oracle chooses among no update, M5, M6 and M7 separately for each combination. The reported averages
 equally weight the scenario grid and seeds, not the frequency of outages in actual production.
 
+\subsection{Prevalence standardization and first-update replay (E12)}\label{prevalence-standardization-and-first-update-replay-e12}
+
+For a labeled cohort \(h\) with observed prevalence \(\pi_h\) and fixed M3 reference \(\pi_0\), assign weights \(w_+=\pi_0/\pi_h\) and \(w_-=(1-\pi_0)/(1-\pi_h)\) to positive and negative records,
+respectively. Weighted precision at each score threshold equals the precision in Eq. (4) evaluated at \(\pi_0\) with the empirical TPR and FPR of cohort \(h\). Weighted AP (sAP) uses the same
+non-interpolated recall increments as AP; equal weights within each class preserve recall. This is an application of existing prior-standardized evaluation {[}18,19{]}, not probability calibration. It
+changes the class mixture while retaining the empirical class-conditional score distributions within each cohort. It does not identify the cause of changes in those distributions across cohorts.
+
+E12 computes raw and standardized AP for all 168 E10 score files (672 monthly records; 72 unique score-file digests), verifies raw AP and ROC-AUC against the archive (1,344 comparisons), and matches
+all score-file digests to the full E10 verification report. The primary first-trigger replay uses the static paths only (four severities, three seeds and two label delays; 24 paths). At the 10\%
+relative-decline threshold, a masked flag is defined as sAP below 90\% of the M3 reference AP while raw AP is not below that threshold. All eligible feedback events are counted independently of
+whether a hypothetical first trigger has already occurred; sensitivity thresholds of 5\% and 15\% are also archived. This is a fixed-score monitoring experiment, not a demonstration that retraining on
+the resulting dates is beneficial.
+
+\subsection{PAAR and component ablation (E13)}\label{paar-and-component-ablation-e13}
+
+The prevalence- and availability-aware retraining (PAAR) heuristic uses the latest newly mature cohort \(h=t-1-d\) only when \(h\geq4\), with one update allowed at \(t\in\{5,6,7\}\). Let \(z_t\) be
+the fraction of rows with any missing value among the five stressed features, and \(L_z=z_3+0.10\). The decision is
+
+\[a_t=\mathbf{1}\{b_t=1,\ h\geq4,\ \mathrm{sAP}_h<0.9\mathrm{AP}_3,\ \mathbf{1}(z_t>L_z)=\mathbf{1}(z_h>L_z)\}. \tag{8}\]
+
+The compatibility gate permits both clean-to-clean and outage-to-outage updates; it differs from E11's requirement that both cohorts exhibit elevated missingness. It neither forecasts persistence nor
+estimates the benefit of a fit. Current-batch feature availability is visible before scoring; no current labels enter the decision. E13 retains the E11 scenario grid, recreates only the three initial
+BAF models and verifies 1,872 static metric comparisons and 234 earlier adaptive decisions before reusing the cached fixed-schedule outcomes. Eleven policies are evaluated: static, fixed M5/M6/M7, raw
+AP, ROC-AUC, availability-ready, standardized AP alone, raw AP with compatibility, ROC-AUC with compatibility, and PAAR. This yields 858 policy paths and 3,432 monthly metric records; these are not
+new independent BAF replications or independently refitted post-update models.
+
+\subsection{Separate benchmark transfer (E14)}\label{separate-benchmark-transfer-e14}
+
+The FDH raw simulated transaction benchmark {[}20{]} contains 1,754,155 transactions, including 14,681 fraud labels, across 183 days (1 April--30 September 2018). The code pins the official source
+repository at commit \texttt{6e67dbd0a3bfe0d7ec33abc4bce5f37cd4ff0d6a} and records the SHA-256 digest of each daily file. Eight chronological blocks have boundaries at \(\lfloor183j/8\rfloor\) days
+for \(j=0,\ldots,8\); indices 0--2 train the initial model, block 3 calibrates the reference, and blocks 4--7 form deployment. Each block spans 22--23 days; additional label delay is measured in
+blocks rather than calendar months. The same eligibility, update budget, model hyperparameters, seeds, scenario grid and decision logic are used, with dataset-specific validation calibration only. FDH
+uses eight predictors: transaction amount, sine/cosine of time of day, weekend indicator, and prior-day count and average amount for each customer and terminal. Historical aggregates exclude the
+entire current day and use no outcome labels or fraud-scenario fields. For the scoring-table outage, five features (amount and the four aggregates) are masked together using nested deterministic row
+masks. This is not a simulation of raw-history ingestion loss. E14 evaluates 858 paths (3,432 block records), using 69 unique cached fits across three seeds. No test-label tuning of PAAR is performed;
+the protocol is a separate synthetic benchmark test, not a real-world validation or a preregistered trial.
+
+\subsection{Cost-threshold proxy comparison (E15)}\label{cost-threshold-proxy-comparison-e15}
+
+The published CARA variants {[}14{]} use a query-dependent staleness cost and optimize decision parameters on offline data. Those quantities cannot be recovered from the available aggregate archives.
+We therefore implement transparent, adapted instantaneous and cumulative threshold proxies rather than claim to reproduce CARA. For either raw AP or sAP, define the nonnegative mature-cohort deficit
+\(\delta_h=\max(0,\mathrm{AP}_3-Q_h)/4\). At each eligible decision, the instantaneous proxy updates if \(\delta_h\geq\lambda\); the cumulative proxy updates if the sum of the eligible deficits since
+deployment reaches \(\lambda\). Each uses the same one-update budget and no current or future labels. The denominator four scales each block deficit to the equal-weight deployment horizon; it does not
+make the deficit an estimate of counterfactual retraining benefit. The cost grid \(\lambda\in\{0.0025,0.005,0.01,0.02,0.04\}\) is an exploratory AP-equivalent sensitivity range, not a calibrated
+monetary cost or a tuned threshold. All 11 existing policies and four proxies are compared under \(V_\lambda=\overline{\mathrm{AP}}-\lambda a\), against the cost-aware retrospective oracle over the
+four cached schedules. This generates 11,700 dataset/scenario/seed/delay/cost/policy records, not new model training or independent test observations. PAAR is unchanged across costs; the proxies
+explicitly respond to the chosen cost. Neither full CARA nor the methods in {[}15--17{]} is experimentally reproduced.
+
 \subsection{Metrics and uncertainty}\label{metrics-and-uncertainty}
 
 Average precision (AP) is the primary ranking metric, computed as \(\sum_k (R_k-R_{k-1})P_k\) at ordered score thresholds, not trapezoidal PR-AUC. Secondary metrics are ROC-AUC, precision, recall, FPR
@@ -409,7 +475,7 @@ conditional fraud mechanism. The complete five-feature, eight-month PSI matrix i
 decisions use seed-specific floors.}
 \end{figure}
 
-\Needspace{17\baselineskip}\textbf{Table 3.} Original M4--M7 mean monthly metrics (three-seed averages). Fit seconds exclude initialization. AP05 and AP15 coincide with AP10; the table reports AP10 only. Recall, FPR and
+\Needspace{9\baselineskip}\textbf{Table 3.} Original M4--M7 mean monthly metrics (three-seed averages). Fit seconds exclude initialization. AP05 and AP15 coincide with AP10; the table reports AP10 only. Recall, FPR and
 recall@1\% are fractions.
 
 \begin{longtable}[]{@{}lllllllll@{}}
@@ -443,7 +509,7 @@ At the frozen threshold, the static/AP policy has slightly higher recall than pe
 (0.1555 versus 0.1443) and recall among the top 1\% (0.2190 versus 0.2149). Monitoring took about 0.084 s per replay and inference about 3.6--3.7 s for these policies, excluding initialization. Thus
 the relative ranking depends on the operational criterion and no blanket claim of better fraud detection follows from one metric.
 
-\Needspace{12\baselineskip}\textbf{Table 4.} Seed-42 paired bootstrap AP difference (AP10 minus periodic), original experiment, by delay and month. Each interval is a conditional percentile interval from 1,000 draws, not a
+\Needspace{9\baselineskip}\textbf{Table 4.} Seed-42 paired bootstrap AP difference (AP10 minus periodic), original experiment, by delay and month. Each interval is a conditional percentile interval from 1,000 draws, not a
 cross-regime uncertainty estimate.
 
 \begin{longtable}[]{@{}llll@{}}
@@ -482,7 +548,7 @@ is anchored to the older, lower M3 reference. This is a documented blind spot of
 
 \subsection{Alternative feedback triggers (E10; exploratory, RQ5)}\label{alternative-feedback-triggers-e10-exploratory-rq5}
 
-\Needspace{12\baselineskip}\textbf{Table 5.} E10 mean monthly AP (M5--M7) averaged over seeds. Static, AP10 and budget AP are identical; AUC and OR are identical in predictive metrics. The five common E09 policies reproduce the
+\Needspace{9\baselineskip}\textbf{Table 5.} E10 mean monthly AP (M5--M7) averaged over seeds. Static, AP10 and budget AP are identical; AUC and OR are identical in predictive metrics. The five common E09 policies reproduce the
 same monthly AP in E10.
 
 \begin{longtable}[]{@{}llllll@{}}
@@ -514,7 +580,7 @@ prediction-derived metrics are identical. Under d=1 the AUC policy updates one b
 AP at 0\%, 10\% and 30\% stress and slightly better at 50\% stress (0.16920 versus 0.16901, a difference of about 0.00020). This small difference does not establish a reliable adaptive advantage. AUC
 and OR also update in the clean condition; thus their response is not specific to the simulated outage and could be replicated by a delay-aware predetermined schedule in this replay.
 
-\Needspace{7\baselineskip}\textbf{Table 6.} M3 development-only calibration for E10. AP floor is 90\% of M3 AP; AUC floor is the minimum of the fifth bootstrap percentile and M3 AUC minus 0.01. In each seed, the latter
+\Needspace{9\baselineskip}\textbf{Table 6.} M3 development-only calibration for E10. AP floor is 90\% of M3 AP; AUC floor is the minimum of the fifth bootstrap percentile and M3 AUC minus 0.01. In each seed, the latter
 quantity determines the actual floor.
 
 \begin{longtable}[]{@{}lllll@{}}
@@ -536,7 +602,7 @@ Seed & M3 AP & M3 AUC & AUC bootstrap p05 & AUC floor \\
 observed after the budget is exhausted.}
 \end{figure}
 
-\Needspace{12\baselineskip}\textbf{Table 7.} Severe stress (50\%) secondary metrics, M5--M7; fit time is summed across the full replay and averaged over seeds. Static also represents both AP-triggered policies; AUC has the same
+\Needspace{9\baselineskip}\textbf{Table 7.} Severe stress (50\%) secondary metrics, M5--M7; fit time is summed across the full replay and averaged over seeds. Static also represents both AP-triggered policies; AUC has the same
 predictive metrics as OR. Static, periodic, fixed and AUC consume 0, 3, 1 and 1 fits, respectively.
 
 \begin{longtable}[]{@{}llllllll@{}}
@@ -570,7 +636,7 @@ inactive. The availability-aware rule updates in 18/39 paths without additional 
 three seeds. It never updates on clean or single-month outages. For persistent onset M6 under d=1, the first affected labels would mature after M7, outside the evaluation horizon. This establishes
 selectivity under the designed scenarios, not a general guarantee of useful updates.
 
-\Needspace{11\baselineskip}\textbf{Table 8.} E11 mean AP, hindsight regret and update count per path. D0 and D1 denote no and one additional month of label delay. All averages equally weight 13 scenarios and three seeds.
+\Needspace{9\baselineskip}\textbf{Table 8.} E11 mean AP, hindsight regret and update count per path. D0 and D1 denote no and one additional month of label delay. All averages equally weight 13 scenarios and three seeds.
 
 \begin{longtable}[]{@{}lrrrrrr@{}}
 \toprule\noalign{}
@@ -614,7 +680,7 @@ is a sensitivity calculation using existing results, not a fitted reward functio
 Static/AP, availability-aware and fixed M5 form the three nondominated mean points in the two-dimensional AP/update-count comparison. The crossover between availability-aware and fixed M5 occurs at
 \((\bar J_{M5}-\bar J_A)/(1-\bar N_A)\); the crossover with static occurs at \((\bar J_A-\bar J_{static})/\bar N_A\).
 
-\Needspace{6\baselineskip}\textbf{Table 9.} AP-equivalent cost per fit at the two utility crossovers, derived from the archived E11 averages.
+\Needspace{9\baselineskip}\textbf{Table 9.} AP-equivalent cost per fit at the two utility crossovers, derived from the archived E11 averages.
 
 \begin{longtable}[]{@{}lrr@{}}
 \toprule\noalign{}
@@ -632,15 +698,107 @@ Beyond the second, static/AP is preferred (ties at the boundaries). The interval
 objective and per-fit cost assumption; they are not estimated economic values and were not used to tune or select policies prospectively. A different mixture of clean, transient and persistent
 conditions can change the frontier.
 
+\subsection{Prevalence masking (E12; exploratory, RQ7)}\label{prevalence-masking-e12-exploratory-rq7}
+
+For the clean static BAF replay, M3 AP is 0.15406; M7 raw AP is 0.20682, but M7 standardized AP is 0.14846 and ROC-AUC is 0.89328 (M3: 0.91222). Holding prevalence at the M3 value in the weighted
+calculation reverses the apparent improvement at M7. In the 24 primary paths, raw AP triggers zero times, standardized AP triggers in 17 paths, and ROC-AUC triggers in all 24. Across 60 eligible
+feedback events, 22 satisfy the masked-flag definition. These are descriptive, overlapping events, not independent samples or detection sensitivity relative to a known degradation ground truth. E12
+supports prevalence masking as a mechanism for this observed trigger failure, but does not show prevalence is its sole cause or that standardized AP is always better.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/e12_static_standardized_ap.png}
+\caption{Static BAF raw AP in the clean control and standardized AP across stress severities (E12).}
+\end{figure}
+
+\subsection{Controller ablation and independent benchmark (E13--E14; RQ8--RQ9)}\label{controller-ablation-and-independent-benchmark-e13e14-rq8rq9}
+
+\Needspace{9\baselineskip}\textbf{Table 10.} Mean AP / mean subsequent update count (E13 and E14, equal scenario and seed weighting).
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+Policy & BAF d=0 & BAF d=1 & FDH d=0 & FDH d=1 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+static & 0.17317 / 0.000 & 0.17317 / 0.000 & 0.22214 / 0.000 & 0.22214 / 0.000 \\
+fixed m5 & 0.17989 / 1.000 & 0.17834 / 1.000 & 0.23583 / 1.000 & 0.23381 / 1.000 \\
+fixed m6 & 0.17916 / 1.000 & 0.17725 / 1.000 & 0.22945 / 1.000 & 0.22834 / 1.000 \\
+fixed m7 & 0.17675 / 1.000 & 0.17614 / 1.000 & 0.22556 / 1.000 & 0.22480 / 1.000 \\
+ap trigger & 0.17317 / 0.000 & 0.17317 / 0.000 & 0.22975 / 0.923 & 0.22506 / 0.615 \\
+auc trigger & 0.17969 / 1.000 & 0.17666 / 1.000 & 0.22975 / 0.923 & 0.22506 / 0.615 \\
+availability ready & 0.17697 / 0.462 & 0.17489 / 0.308 & 0.22526 / 0.462 & 0.22340 / 0.308 \\
+standardized ap & 0.17902 / 1.000 & 0.17564 / 0.564 & 0.22975 / 0.923 & 0.22506 / 0.615 \\
+raw ap compatible & 0.17317 / 0.000 & 0.17317 / 0.000 & 0.22526 / 0.462 & 0.22340 / 0.308 \\
+auc compatible & 0.17825 / 0.846 & 0.17559 / 0.692 & 0.22526 / 0.462 & 0.22340 / 0.308 \\
+paar & 0.17798 / 0.846 & 0.17482 / 0.282 & 0.22526 / 0.462 & 0.22340 / 0.308 \\
+\end{longtable}
+
+On BAF, standardized AP alone improves mean AP over raw AP (0.17902 versus 0.17317 at zero additional delay, 0.17564 versus 0.17317 at one additional month). With the compatibility gate, PAAR chooses
+33/39 and 11/39 updates at the two delays; it retains 98.94\% and 98.03\% of fixed M5 AP while avoiding 15.38\% and 71.79\% of updates. However, at zero additional delay its measured mean fit time is
+21.37 s versus 19.19 s for fixed M5 despite fewer updates; later fits can be larger. The AUC-compatible rule achieves higher AP with the same mean update count at zero delay. At the longer delay
+availability-only AP is slightly higher than PAAR. These are important negative results, not evidence of superior adaptive timing.
+
+On FDH, the validation prevalence is 0.878\% and deployment prevalence remains near 0.884--0.905\%. Raw AP, standardized AP and AUC triggers select identical schedules in this replay. PAAR, both
+compatibility ablations and availability-ready also coincide. PAAR uses 18/39 and 12/39 updates; mean AP is 0.22526 and 0.22340 compared with 0.23583 and 0.23381 for fixed block 5. It retains 95.52\%
+and 95.55\% of the fixed schedule's AP, at 53.85\% and 69.23\% fewer updates. Fixed block 5 is the retrospective AP oracle for every FDH path. The limited added value of standardization under
+relatively stable prevalence is consistent with the mechanism being context-dependent, but does not demonstrate causality across datasets; feature sets and fraud generation also differ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/e13_e14_tradeoff.png}
+\caption{Cross-benchmark AP retention and update savings of PAAR relative to fixed block 5.}
+\end{figure}
+
+\subsection{Exploratory cost proxy comparison (E15)}\label{exploratory-cost-proxy-comparison-e15}
+
+\Needspace{9\baselineskip}\textbf{Table 11.} Mean hypothetical utility at \(\lambda=0.005\); full grid is archived.
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+Policy & BAF d=0 & BAF d=1 & FDH d=0 & FDH d=1 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+static & 0.173170 & 0.173170 & 0.222140 & 0.222140 \\
+fixed m5 & 0.174892 & 0.173343 & 0.230833 & 0.228813 \\
+paar & 0.173746 & 0.173413 & 0.222950 & 0.221860 \\
+raw instant & 0.173170 & 0.173170 & 0.225133 & 0.221984 \\
+raw cumulative & 0.173170 & 0.173170 & 0.225133 & 0.221984 \\
+std instant & 0.173588 & 0.173030 & 0.225133 & 0.221984 \\
+std cumulative & 0.174026 & 0.172735 & 0.225133 & 0.221984 \\
+\end{longtable}
+
+At the illustrative cost of 0.005, PAAR has the highest mean utility among the evaluated policies and proxies for BAF with one additional delay (0.173413), narrowly above fixed M5 (0.173343). It does
+not have the highest mean utility for BAF with zero additional delay or either FDH setting. The standardized cumulative proxy is better than PAAR at this cost on BAF without additional delay (0.174026
+versus 0.173746); on FDH, raw and standardized cumulative proxies coincide. Over the 20 dataset/delay/cost combinations, PAAR is the mean-utility maximizer in only one combination. At high costs no
+update typically dominates; at low costs fixed M5 dominates. This post-hoc sensitivity calculation does not establish an optimal operational cost or superiority over the original CARA method.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth,height=\textheight]{figures/e15_cost_utility.png}
+\caption{Cost-sensitive utility relative to static for selected policies (E15).}
+\end{figure}
+
 \subsection{Integrity checks}\label{integrity-checks}
 
-The four archives contain 192, 480, 672 and 2,184 monthly metric rows. Separate executable CSV audits confirmed unique stage-specific keys, matching decision records, eligible recorded training
-histories and finite budgets. The shared 480 E09/E10 records and 120 original/E10 clean-control records match on all six predictive metrics. The manifests report a common dataset digest and the
-E09/E10 mask audits match. The E11 audit additionally reconstructs all 234 adaptive schedule choices from the archived static metrics and observed missingness, checks mask counts and SHA-256 digests,
-verifies the selected path's metrics against its fixed schedule, and recomputes means, fit counts, fit costs, oracle AP and regret. Synthetic test logs report temporal and budget checks. Independent
-E10 score-level spot verification retrieved labels and IDs and four exported prediction files (seed 42, 50\% stress: static, periodic and budget AUC at D0, and budget AUC at D1). All six predictive
-metrics for the 16 monthly records matched the archived metrics at absolute tolerance \(10^{-10}\). The other 164 E10 prediction files were inventoried but not independently recomputed in this review;
-no E11 raw prediction arrays were supplied. These audits are not a rerun of model training or proof of upstream causal feature availability.
+The four archives contain 192, 480, 672 and 2,184 monthly metric rows, respectively, for a total of 3,528 records across 882 policy evaluation paths. Separate executable CSV audits confirmed unique
+stage-specific keys, matching decision records, eligible recorded training histories and finite budgets. The shared 480 E09/E10 records and 120 original/E10 clean-control records match on all six
+predictive metrics. The manifests report a common dataset digest and the E09/E10 mask audits match. The E11 audit reconstructs all 234 adaptive schedule choices from archived static metrics and
+observed missingness, checks mask counts and SHA-256 digests, verifies selected-path metrics against fixed schedules, and recomputes means, fit counts, fit costs, oracle AP and regret. The hosted
+GitHub Actions archive-validation run (48637821953) completed successfully. These checks establish internal consistency of the recorded archives, not independent replication of model training.
+
+Full E10 score-level verification independently recomputed average precision, ROC-AUC, precision, recall, false positive rate and recall at the top 1\% from the exported scores, ground-truth labels
+and application identifiers. Four disjoint batches covered the complete manifest grid: 168 prediction files, 672 monthly records and 4,032 metric comparisons. Every comparison passed at absolute
+tolerance \(10^{-10}\); the maximum absolute discrepancy was \(1.3878\times10^{-16}\). The machine-readable report records the file digests, software versions, coverage and error bounds (status
+PASS\_FULL). This is independent score-to-metric verification, not independent fitting, authentication of the original dataset or validation of upstream feature provenance. E11 raw prediction arrays
+were not supplied and E11 therefore has archive-level verification only. E12 additionally checks all 168 hashes and reproduces 1,344 raw AP/AUC comparisons. E13 regenerates three initial models; its
+reported checks are not independent post-update fitting. A separate archive audit reconstructs 1,638 decision entries in each of E13 and E14, verifies mean AP and aggregate values, checks E12 feedback
+counts and hashes, and reruns E15 from the archived inputs. E14 raw scores are not available for an independent prediction-level audit. E01--E11 contain 3,528 metric rows and E13--E14 contribute 6,864
+further rows, some reused in E13; E12 re-analyzes E10 rather than generating independent predictions, and E15 reuses E13--E14 outcomes. No combined sample-size or statistical-independence claim is
+made.
 
 \section{Discussion}\label{discussion}
 
@@ -648,8 +806,8 @@ no E11 raw prediction arrays were supplied. These audits are not a rerun of mode
 
 The original AP-based heuristic avoids retraining but is indistinguishable from the static baseline. The stress experiment reveals that a reference-based trigger can fail to activate even when a
 controlled perturbation measurably degrades scores relative to clean deployment. The prevalence increase and AUC decline relative to M3 make this a particularly important example of why AP should not
-be interpreted as a pure discrimination measure. Equation (4) explains a possible mechanism, but a counterfactual that holds class-conditional score distributions fixed was not performed. We therefore
-cannot attribute the AP trigger's failure solely to prevalence.
+be interpreted as a pure discrimination measure. E12 evaluates the fixed-prevalence score reweighting implied by Eq. (4); it supports prevalence masking in the observed score distributions without
+establishing prevalence as the sole cause of trigger failure. E14 shows that standardized AP need not improve decisions when prevalence is comparatively stable.
 
 The exploratory AUC floor is more responsive in this particular cohort sequence. It uses one update in all tested configurations and delivers more AP than not updating. The evidence nevertheless does
 not distinguish useful feedback-driven timing from a schedule that happens to choose the same boundary. The OR controller supplies no measurable added predictive benefit because the AUC condition
@@ -663,14 +821,15 @@ decisions enough to justify its cost. A threshold answers only the first, imperf
 even without imposed stress. With delayed labels, a decision cannot respond immediately to current data deterioration. The one-update allowance also makes premature updates consequential because later
 evidence cannot trigger another fit. E11 demonstrates that a direct availability signal and readiness gate can distinguish the simulated persistent and transient conditions, yet a fixed early update
 achieves higher AP and smaller predictive regret. The cost analysis quantifies conditions under which conserving an update can outweigh the observed AP loss. This does not establish that missingness
-is an adequate proxy for true model-update benefit. Future work should evaluate independently chosen scenario distributions, adaptive reference windows, and learned estimates of the value of
-computation.
+is an adequate proxy for true model-update benefit. E13 and E14 further demonstrate that a same-regime gate may trade away AP for update conservation, and that a fixed schedule can be preferable even
+on the separate benchmark. E15 compares simple cost-threshold proxies under the same budget; the full published cost-aware optimizers, longer horizons, actual utility models and independently chosen
+outage distributions remain future work.
 
 \subsection{Operational and ethical considerations}\label{operational-and-ethical-considerations}
 
-The benchmark is synthetic, and we evaluate scores rather than automatic application rejection. In actual high-stakes financial decisions, false positives may cause legitimate customers to be rejected
-or investigated. Threshold policy, human oversight, feature timing, subgroup performance and compliance constraints require separate validation. BAF includes demographic-related variables and was
-developed in part to support fairness evaluations; this study uses the Base variant and does not measure group fairness. The proposed controllers should not be taken as evidence of fair, lawful or
+Both benchmarks are synthetic, and we evaluate scores rather than automatic application rejection. In actual high-stakes financial decisions, false positives may cause legitimate customers to be
+rejected or investigated. Threshold policy, human oversight, feature timing, subgroup performance and compliance constraints require separate validation. BAF includes demographic-related variables and
+was developed in part to support fairness evaluations; this study uses the Base variant and does not measure group fairness. The proposed controllers should not be taken as evidence of fair, lawful or
 effective production deployment. No internal company data or operational fraud-prevention outcomes are used.
 
 \section{Limitations and threats to validity}\label{limitations-and-threats-to-validity}
@@ -685,36 +844,48 @@ operational thresholds. The bootstrap calibration is heuristic and does not cont
 effort. Timing includes preprocessing and fitting but excludes initial training, inference and monitoring, so savings do not represent total system cost. Timing varies with CPU allocation and runtime
 load. The simulated stress is not genuine adversarial or conditional concept drift, and no event-level detection latency is measured.
 
-\textbf{External and statistical validity.} Only one benchmark variant, one model family and four deployment months are evaluated; E09/E10 stress spans three of these months, and E11 includes onsets
-as early as M4. Three model seeds do not provide independent temporal replications. E09--E11 follow observed preceding results and reuse the same evaluation months; the scenario stress mechanisms also
-overlap. The findings are exploratory and subject to selection effects. The conditional bootstrap intervals do not account for future regimes, multiple comparisons or fitting uncertainty. Neither the
-5\% descriptive tolerance nor a small AP difference demonstrates statistical equivalence. Although E11 exhausts the four feasible one-update schedules within this short horizon, the hindsight best
-constant schedule is not independently selected. The cost frontier depends on synthetic scenario weights and a hypothetical AP-equivalent per-fit cost. Batch availability is visible before scoring and
-its threshold was not externally calibrated. External validation on longer and independently collected cohorts is required before claiming general benefits of adaptive timing.
+\textbf{External and statistical validity.} Two synthetic benchmarks, one model family and four deployment blocks per benchmark are evaluated; E09/E10 stress spans three BAF months, and E11 includes
+onsets as early as M4. Three model seeds do not provide independent temporal replications. E09--E13 follow observed preceding results and reuse the same BAF evaluation months; E15 is post-hoc across
+both benchmarks; the scenario stress mechanisms also overlap. The findings are exploratory and subject to selection effects. The conditional bootstrap intervals do not account for future regimes,
+multiple comparisons or fitting uncertainty. Neither the 5\% descriptive tolerance nor a small AP difference demonstrates statistical equivalence. Although E11 exhausts the four feasible one-update
+schedules within this short horizon, the hindsight best constant schedule is not independently selected. The cost frontier depends on synthetic scenario weights and a hypothetical AP-equivalent
+per-fit cost. Batch availability is visible before scoring and its threshold was not externally calibrated. External validation on longer and independently collected cohorts is required before
+claiming general benefits of adaptive timing.
+
+The full alternative retraining methods described in {[}14--17{]} were not implemented as experimental baselines. E15 implements only adapted instantaneous and cumulative AP-deficit thresholds
+inspired by {[}14{]}; it omits query-level similarity and offline tuning. Consequently, the results do not establish relative performance against the published algorithms. The observed AP gains from
+prevalence adjustment do not establish that PAAR is a novel general optimizer. E14 transfers frozen logic, not a learned utility model; both datasets are synthetic, and the short horizon and modeled
+complete label acquisition limit generalization.
 
 \section{Conclusion}\label{conclusion}
 
-This study evaluates resource-bounded decisions about retaining or retraining a common fraud predictor. On the BAF benchmark, fixed-reference AP monitoring remains inactive despite simulated input
-missingness, whereas a development-calibrated ROC-AUC floor prompts updates even under clean conditions. The exploratory E11 comparison extends the analysis to all feasible single-update schedules
-under variable onset and duration. An availability-aware rule saves 53.85--69.23\% of subsequent fits relative to fixed M5 while retaining 98.06--98.38\% of its AP under the equally weighted scenario
-grid, but it has higher predictive regret. The retrospective cost sensitivity shows when this conservation could be valuable. These results support matched resource baselines and explicit
-information-readiness and utility trade-offs when evaluating adaptive maintenance; they do not establish general adaptive superiority. Independent temporal cohorts, actual confirmation times, causal
-feature provenance and operational costs are needed for external validation.
+This work separates monitoring quality from the value of a resource-bounded retraining action. On BAF, prevalence-standardized AP exposes degradation masked by raw AP; an availability-aware gate can
+conserve the single update at a predictive cost. PAAR improves on the inactive BAF raw-AP controller, but fixed M5 has greater mean AP and the ROC-AUC-compatible ablation can be better at equal mean
+updates. On the independent synthetic FDH benchmark, PAAR is identical to availability-only and standardized AP adds no decision-level benefit. The exploratory cost-grid comparisons show that simple
+fixed or static strategies often maximize the chosen utility. The scientific contribution is a reproducible characterization of these interactions and failure modes under delayed labels and feature
+outages, rather than a claim of universal algorithmic superiority. Further work requires longer independent real-world cohorts, actual confirmation times and costs, and faithful evaluation of
+published cost-aware methods.
 
 \section{Data, code and reproducibility}\label{data-code-and-reproducibility}
 
 The public BAF Base CSV is available from \href{https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022}{Kaggle}; the authors' documentation and original experiments are
-available at \href{https://github.com/feedzai/bank-account-fraud}{Feedzai's BAF repository}. The dataset is not redistributed. The accompanying reproducibility materials contain the original four
-notebook and Python implementations, environment information, result CSVs, manifests, tests and audit scripts. The notebooks can be executed on CPU with the same Base CSV and seed settings. The source
-package includes the original experiment code, aggregate and detailed CSVs, manifests and validation utilities as ancillary files; raw dataset rows and prediction arrays are not redistributed. The
-GitHub repository (https://github.com/Balaji-kk/Adaptive-AI-Fraud-Research) is private during author review and is not claimed as an accessible public reproducibility resource. Reproduction requires
-obtaining the original dataset under its applicable terms. The provided analysis uses the archived aggregate metrics, not invented or simulated numerical results beyond the specified experimental
-perturbations.
+available at \href{https://github.com/feedzai/bank-account-fraud}{Feedzai's BAF repository}. The dataset is not redistributed. The accompanying reproducibility materials contain the original and
+follow-up notebook/Python implementations, environment information, result CSVs, manifests, tests and audit scripts. FDH data are obtained from the pinned official repository {[}20{]}; the raw
+transactions are not redistributed. E12--E14 notebooks support Colab and E15 uses only archived CSVs. The extended audit is \texttt{validation/audit\_e12\_e15.py}. The notebooks can be executed on CPU
+with the same Base CSV and seed settings. The source package includes the original experiment code, aggregate and detailed CSVs, manifests and validation utilities as ancillary files; raw dataset rows
+and prediction arrays are not redistributed. The GitHub repository (https://github.com/Balaji-kk/Adaptive-AI-Fraud-Research) is private during author review and is not claimed as an accessible public
+reproducibility resource. Reproduction requires obtaining the original dataset under its applicable terms. The provided analysis uses the archived aggregate metrics, not invented or simulated
+numerical results beyond the specified experimental perturbations.
+
+The ancillary validation directory also contains the full E10 prediction-verification report (e10\_prediction\_verification.json), which records complete coverage of the expected prediction grid and
+per-file checksums. The hosted archive-validation workflow and score-level audit provide complementary evidence; neither constitutes independent retraining; E14 supplies a separate synthetic
+validation benchmark.
 
 \section{AI assistance disclosure}\label{ai-assistance-disclosure}
 
-Generative AI tools (ChatGPT and Jenni AI) assisted with research planning, code generation, manuscript drafting and editing. The experiments were executed in Kaggle by the author using the
-accompanying implementations. The author is responsible for verifying the methodology, data provenance, source references, code and final claims. No AI tool is an author.
+Generative AI tools (ChatGPT and Jenni AI) assisted with research planning, code generation, manuscript drafting and editing. The original experiments were executed in Kaggle by the author; follow-up
+runs used Colab and AI-assisted local execution, as documented in the accompanying implementations and archives. The author is responsible for verifying the methodology, data provenance, source
+references, code and final claims. No AI tool is an author.
 
 \section*{Appendix A. Reproduction details}\label{appendix-a.-reproduction-details}
 \addcontentsline{toc}{section}{Appendix A. Reproduction details}
@@ -772,5 +943,25 @@ study on real-world financial systems. Discovering Drift Phenomena in Evolving L
 Knowledge Discovery in Databases, Applied Data Science Track. \url{https://doi.org/10.1007/978-3-032-06118-8_16}
 
 {[}13{]} Feedzai Research (2022). Bank Account Fraud Dataset Suite: Datasheet. \url{https://github.com/feedzai/bank-account-fraud/blob/main/documents/datasheet.pdf}
+
+{[}14{]} Mahadevan, A., and Mathioudakis, M. (2024). Cost-aware retraining for machine learning. Knowledge-Based Systems, 293, 111610. \url{https://doi.org/10.1016/j.knosys.2024.111610}
+
+{[}15{]} Regol, F., Schwinn, L., Sprague, K., Coates, M., and Markovich, T. (2025). When to retrain a machine learning model. Proceedings of the 42nd International Conference on Machine Learning, PMLR
+267, 51369--51404. \url{https://proceedings.mlr.press/v267/regol25a.html}
+
+{[}16{]} Dasari, S. (2026). When to Retrain: An Empirical Study of Retraining Policies for Streaming ML Under Concept Drift, Budget, and Latency Constraints. arXiv preprint arXiv:2608.19488.
+\url{https://arxiv.org/abs/2608.19488}
+
+{[}17{]} Casimiro, M., Soares, D., Garlan, D., Rodrigues, L., and Romano, P. (2024). Self-adapting machine learning-based systems via a probabilistic model checking framework. ACM Transactions on
+Autonomous and Adaptive Systems, 19(3), 18. \url{https://doi.org/10.1145/3648682}
+
+{[}18{]} Siblini, W., Fréry, J., He-Guelton, L., Oblé, F., and Wang, Y.-Q. (2020). Master your metrics with calibration. Advances in Intelligent Data Analysis XVIII, 457--469.
+\url{https://doi.org/10.1007/978-3-030-44584-3_36}
+
+{[}19{]} Brabec, J., Komárek, T., Franc, V., and Machlica, L. (2020). On model evaluation under non-constant class imbalance. Computational Science -- ICCS 2020, 74--87.
+\url{https://doi.org/10.1007/978-3-030-50423-6_6}
+
+{[}20{]} Le Borgne, Y.-A., Siblini, W., Lebichot, B., and Bontempi, G. (2022). Reproducible Machine Learning for Credit Card Fraud Detection -- Practical Handbook.
+\url{https://fraud-detection-handbook.github.io/fraud-detection-handbook/README.html}
 
 \end{document}
