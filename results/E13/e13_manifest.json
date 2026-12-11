@@ -1,0 +1,42 @@
+{
+  "status": "PASS_E13_REPLAY",
+  "scope": "Exploratory controller and ablation replay on E11 scenarios and cached outcomes; three initial models regenerated, no new post-update fits; not independent validation",
+  "dataset_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "e11_archive_sha256": "3f1d8cd6ae9ad51e5fbb5c2799a67def2aad8a6c7a11b928f8120a550a6d3528",
+  "reference_prevalence": 0.009222451900143107,
+  "relative_ap_decline": 0.1,
+  "missing_floor": 0.1,
+  "controller": "first eligible standardized AP decline AND same missingness regime as current batch, one update maximum",
+  "policies": [
+    "static",
+    "fixed_m5",
+    "fixed_m6",
+    "fixed_m7",
+    "ap_trigger",
+    "auc_trigger",
+    "availability_ready",
+    "standardized_ap",
+    "raw_ap_compatible",
+    "auc_compatible",
+    "paar"
+  ],
+  "scenario_seed_delay_paths": 78,
+  "policy_paths": 858,
+  "monthly_records": 3432,
+  "static_metric_comparisons": 1872,
+  "original_decisions_reconstructed": 234,
+  "absolute_tolerance": 1e-10,
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "sklearn": "1.6.1",
+    "lightgbm": "4.6.0"
+  },
+  "limitations": [
+    "Same synthetic BAF benchmark and months as E11/E12; post-hoc exploratory",
+    "Cached post-update metrics not independently re-fitted or verified at raw-score level",
+    "Missingness regime match is a heuristic, not a guarantee of persistence or retraining benefit",
+    "No claim of superiority over published cost-aware algorithms; literature baselines and independent dataset validation remain pending"
+  ]
+}

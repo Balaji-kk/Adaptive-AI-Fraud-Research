@@ -1,0 +1,1 @@
+PASS: standardized AP fixtures, policy decisions, eligibility, budget, BAF digest, 52 mask digests, validation reference metrics, 1872 static metric comparisons and 234 original controller decisions, cached aggregate consistency.
