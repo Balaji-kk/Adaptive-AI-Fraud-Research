@@ -1,30 +1,27 @@
-# Adaptive AI Fraud Research
+# Prevalence Masking and Resource-Bounded Retraining in Fraud Detection
 
-**When Should Adaptive AI Retrain? Resource-Bounded Financial Fraud Detection Under Distribution Shifts and Delayed Supervision**
+Private author-review archive for the two-benchmark temporal replay study, E01–E15. The current manuscript is in `manuscript/` and is not yet an announced arXiv preprint.
 
-Private pre-submission research archive. The included E11-inclusive manuscript is a review candidate, not an announced arXiv preprint. The experiment designs E09–E11 are exploratory follow-ups on the same benchmark and do not establish general adaptive superiority.
+## Experimental stages
 
-## Contents
+- E01–E11: original BAF chronological replay, simulated feature outages, alternative triggers, timing and regret.
+- E12: reanalysis of 168 E10 score files with prevalence-standardized AP; no model training.
+- E13: PAAR and ablations, reusing E11 fixed-schedule outcomes after initial model regeneration and verification.
+- E14: frozen controller evaluated on the independent synthetic FDH transaction benchmark; 69 unique cached fits.
+- E15: four adapted cost-threshold proxies and five hypothetical AP-equivalent cost levels. This is not a full implementation of CARA or an estimate of operational monetary savings.
 
-- `experiments/`: four original Python scripts and four original Kaggle notebooks (E01–E11).
-- `results/`: unmodified experiment output CSVs, manifests, summaries and logs, organized by stage.
-- `figures/`: original experiment figures and derived manuscript figures.
-- `validation/`: offline audits, recorded output, and score-level verification utilities.
-- `manuscript/`: revised E11-inclusive TeX, Markdown, and PDF/Word review copies.
-- `.github/workflows/validate.yml`: manual archive validation, which fails on missing inputs. It does not retrain or verify external predictions.
+## Reproduction and validation
 
-## Reproduction
+Obtain BAF Base.csv from https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022. E14 pins the FDH official raw benchmark repository in its source code. Datasets and raw prediction files are not redistributed. All stage-level code, notebook inputs, CSVs, calibration parameters, manifests and logs are organized in `experiments/` and `results/`; full E10 score verification evidence is in `validation/`.
 
-Obtain the BAF Base dataset from https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022 under its applicable terms; raw dataset and prediction arrays are not redistributed. Dataset checksum and settings are recorded in each stage manifest. Attach Base.csv to the Kaggle CPU notebook or set BAF_PATH and run the matching Python script using the core dependencies in requirements.txt. Original scripts and notebooks are retained as executed; do not edit them in place to change reported results.
-
-Offline verification (no new training):
+From repository root, install numpy and pandas, then run:
 
 ```bash
 python validation/audit_archives.py
 python validation/audit_e11.py
-python validation/verify_e10_predictions_full.py /path/to/adaptive_ai_e10_predictions
+python validation/audit_e12_e15.py
 ```
 
-The first two audits passed on the complete local archive. A score-level spot audit verified four E10 prediction files (16 monthly records; 96 metric comparisons); full 168-file/672-record verification is still pending. The full verifier intentionally fails if any expected prediction is missing or a metric differs. It checks metric arithmetic from scores, not external model replication or upstream feature provenance. E11 does not supply raw prediction arrays.
+The extended audit checks archived hashes, aggregate arithmetic, label eligibility, decision logs and E15 replay. The separate `validation/verify_e10_predictions_full.py` requires all 168 E10 scores and the label archive; its completed report `validation/e10_prediction_verification.json` records 672 monthly records and 4,032 passing comparisons. Raw E11/E14 predictions were not provided, and post-update E13 outcomes are cached. Archive checks are not independent refitting or feature-provenance certification. GitHub Actions executes archive checks, not model training.
 
-Do not claim public code availability until publication clearance and distribution rights have been confirmed. The complete local package can reproduce the offline archive audits; the remote repository is not complete until all files have been committed.
+Both datasets are synthetic. E09–E13 reuse BAF test months and are exploratory; E15 is post-hoc across both datasets. A published-algorithm replication and external similarity-database screening remain outside the completed scope. Final author review, rights and disclosure confirmation, and submission remain pending. Do not claim public availability while this repository is private.
