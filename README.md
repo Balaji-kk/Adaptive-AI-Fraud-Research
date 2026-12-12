@@ -1,6 +1,6 @@
-# Prevalence Masking and Resource-Bounded Retraining in Fraud Detection
+# Resource-Bounded Adaptive AI for Fraud Detection: Prevalence-Aware Retraining under Delayed Supervision
 
-Private author-review archive for the two-benchmark temporal replay study, E01–E15. The current manuscript is in `manuscript/` and is not yet an announced arXiv preprint.
+Public research repository for the two-benchmark temporal replay study, E01–E15. The current manuscript is in `manuscript/` and is not yet an announced arXiv preprint.
 
 ## Experimental stages
 
@@ -14,7 +14,17 @@ Private author-review archive for the two-benchmark temporal replay study, E01�
 
 Obtain BAF Base.csv from https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022. E14 pins the FDH official raw benchmark repository in its source code. Datasets and raw prediction files are not redistributed. All stage-level code, notebook inputs, CSVs, calibration parameters, manifests and logs are organized in `experiments/` and `results/`; full E10 score verification evidence is in `validation/`.
 
-From repository root, install numpy and pandas, then run:
+Clone the repository and install the pinned dependencies in a virtual environment (Python 3.13.18 was recorded in the manifests):
+
+```bash
+git clone https://github.com/Balaji-kk/Adaptive-AI-Fraud-Research.git
+cd Adaptive-AI-Fraud-Research
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+On Windows, activate the environment with `.venv\Scripts\activate` instead. From the repository root, run the archive audits:
 
 ```bash
 python validation/audit_archives.py
@@ -24,4 +34,4 @@ python validation/audit_e12_e15.py
 
 The extended audit checks archived hashes, aggregate arithmetic, label eligibility, decision logs and E15 replay. The separate `validation/verify_e10_predictions_full.py` requires all 168 E10 scores and the label archive; its completed report `validation/e10_prediction_verification.json` records 672 monthly records and 4,032 passing comparisons. Raw E11/E14 predictions were not provided, and post-update E13 outcomes are cached. Archive checks are not independent refitting or feature-provenance certification. GitHub Actions executes archive checks, not model training.
 
-Both datasets are synthetic. E09–E13 reuse BAF test months and are exploratory; E15 is post-hoc across both datasets. A published-algorithm replication and external similarity-database screening remain outside the completed scope. Final author review, rights and disclosure confirmation, and submission remain pending. Do not claim public availability while this repository is private.
+Both datasets are synthetic. E09–E13 reuse BAF test months and are exploratory; E15 is post-hoc across both datasets. A published-algorithm replication and external similarity-database screening remain outside the completed scope. Final author review, rights and disclosure confirmation, and submission remain pending. The public repository supports inspection and archive-level verification; full score-level verification requires additional locally regenerated inputs. See `CITATION.cff` for citation metadata. Third-party datasets and materials remain subject to their original terms.
