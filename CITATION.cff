@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this research software or its archived results, please cite this repository."
+title: "Resource-Bounded Adaptive AI for Fraud Detection: Prevalence-Aware Retraining under Delayed Supervision"
+type: software
+authors:
+  - family-names: Kothandaraman
+    given-names: Balaji
+repository-code: "https://github.com/Balaji-kk/Adaptive-AI-Fraud-Research"
+license: MIT
+keywords:
+  - adaptive AI
+  - fraud detection
+  - delayed supervision
+  - resource-bounded retraining
+  - prevalence standardization
